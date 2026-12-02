@@ -10,9 +10,11 @@ on:
     tags: ["v*"]
 
 env:
-  # BtbN's rolling build of the FFmpeg branch scripts/build-ffmpeg.sh pins.
-  FFMPEG_NAME: ffmpeg-n9.0-latest-win64-gpl-shared-9.0
-  FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/latest
+  # Rolling build from FFmpeg-Builds (formerly BtbN/FFmpeg-Builds). It ships
+  # only the newest release branch (9.1 since late November 2026), so
+  # ffmpeg-next in vv-media/vv-audio has to match it.
+  FFMPEG_NAME: ffmpeg-n9.1-latest-win64-gpl-shared-9.1
+  FFMPEG_URL: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest
   CARGO_TERM_COLOR: always
 
 jobs:
