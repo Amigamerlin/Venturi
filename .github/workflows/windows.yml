@@ -10,11 +10,12 @@ on:
     tags: ["v*"]
 
 env:
-  # Rolling build from FFmpeg-Builds (formerly BtbN/FFmpeg-Builds). It ships
-  # only the newest release branch (9.1 since late November 2026), so
-  # ffmpeg-next in vv-media/vv-audio has to match it.
-  FFMPEG_NAME: ffmpeg-n9.1-latest-win64-gpl-shared-9.1
-  FFMPEG_URL: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest
+  # gyan.dev's fixed FFmpeg release (shared, with AMF/D3D11VA/NVENC/QSV), the
+  # same version scripts/build-ffmpeg.sh pins. A fixed release never vanishes,
+  # unlike BtbN's rolling "latest" (moved to FFmpeg-Builds, now 9.1 only, and
+  # ffmpeg-sys-next 9.1 overflows the stack on MSVC).
+  FFMPEG_NAME: ffmpeg-9.0.1-full_build-shared
+  FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/9.0.1
   CARGO_TERM_COLOR: always
 
 jobs:
@@ -52,7 +53,7 @@ jobs:
           if (-not (Test-Path "$llvm\libclang.dll")) { choco install llvm -y --no-progress }
           "LIBCLANG_PATH=$llvm" >> $env:GITHUB_ENV
 
-      # MSVC links to `avcodec.lib` and friends, which BtbN's shared builds ship.
+      # MSVC links to `avcodec.lib` and friends, which gyan.dev's shared builds ship.
       - name: Import libraries
         shell: pwsh
         run: |
@@ -81,7 +82,9 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           Copy-Item target\release\vv-app.exe "$out\venturi.exe"
           Copy-Item "$env:FFMPEG_DIR\bin\*.dll" $out
-          Copy-Item "$env:FFMPEG_DIR\LICENSE.txt" "$out\FFMPEG-LICENSE.txt" -ErrorAction SilentlyContinue
+          foreach ($lic in 'LICENSE.txt', 'LICENSE') {
+            if (Test-Path "$env:FFMPEG_DIR\$lic") { Copy-Item "$env:FFMPEG_DIR\$lic" "$out\FFMPEG-LICENSE.txt"; break }
+          }
           # The VC++ runtime, for PCs that never installed it.
           foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll') {
             Copy-Item "C:\Windows\System32\$dll" $out -ErrorAction SilentlyContinue
